@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat con Socket.IO</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .chat-container {
+        width: 400px;
+        max-height: 600px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      h1 {
+        background: #4a90e2;
+        color: white;
+        text-align: center;
+        padding: 15px;
+        margin: 0;
+        font-size: 20px;
+      }
+
+      #messages {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+
+      #messages p {
+        background: #e6f0ff;
+        padding: 8px 12px;
+        border-radius: 12px;
+        margin: 5px 0;
+        max-width: 70%;
+        align-self: flex-start;
+        word-wrap: break-word;
+      }
+
+      .input-container {
+        display: flex;
+        padding: 10px;
+        background: #fafafa;
+      }
+
+      #messageInput {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        outline: none;
+        font-size: 14px;
+      }
+
+      #sendBtn {
+        background: #4a90e2;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        margin-left: 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      #sendBtn:hover {
+        background: #357ab8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="chat-container">
+      <h1>Chat en Vivo</h1>
+      <div id="messages"></div>
+      <div class="input-container">
+        <input
+          id="messageInput"
+          type="text"
+          placeholder="Escribe un mensaje..."
+        />
+        <button id="sendBtn">Enviar</button>
+      </div>
+    </div>
+
+    <script type="module">
+      import { io } from "https://cdn.socket.io/4.3.2/socket.io.esm.min.js";
+      const socket = io();
+
+      const messages = document.getElementById("messages");
+      const input = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("sendBtn");
+
+      // Recibir mensaje del servidor
+      socket.on("chat message", (msg) => {
+        const item = document.createElement("p");
+        item.textContent = msg;
+        messages.appendChild(item);
+        messages.scrollTop = messages.scrollHeight; // autoscroll al último mensaje
+      });
+
+      // Enviar mensaje
+      function sendMessage() {
+        if (input.value.trim() !== "") {
+          socket.emit("chat message", input.value);
+          input.value = "";
+        }
+      }
+
+      sendBtn.addEventListener("click", sendMessage);
+
+      // Permitir enviar mensaje con Enter
+      input.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          sendMessage();
+        }
+      });
+    </script>
+  </body>
+</html>
